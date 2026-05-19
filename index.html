@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#00d4ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="C++ Master" />
+  <meta name="description" content="Apprends le C++ avec leçons, code et quiz - IAI Cameroun" />
+  <link rel="manifest" href="manifest.json" />
+  <title>C++ Master — IAI Cameroun</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:       #0a0e1a;
+      --card:     #111827;
+      --border:   #1e2d4a;
+      --accent:   #00d4ff;
+      --accent2:  #7c3aed;
+      --text:     #e2e8f0;
+      --muted:    #64748b;
+      --code-bg:  #0d1117;
+      --success:  #10b981;
+      --error:    #ef4444;
+      --warning:  #f59e0b;
+      --font: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ── HEADER ── */
+    #header {
+      background: linear-gradient(135deg, var(--card) 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    #header .h-icon { font-size: 26px; filter: drop-shadow(0 0 8px #00d4ff88); }
+    #header .h-title { font-size: 17px; font-weight: 800; color: var(--accent); letter-spacing: -.5px; text-shadow: 0 0 20px #00d4ff44; }
+    #header .h-sub { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; }
+    #header .h-score { margin-left: auto; text-align: right; }
+    #header .h-score .num { font-size: 18px; font-weight: 800; color: var(--accent); }
+    #header .h-score .lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; }
+
+    /* ── PROGRESS BAR ── */
+    #progress-bar { height: 3px; background: var(--border); }
+    #progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 10px #00d4ff88;
+      transition: width .5s ease;
+      width: 0%;
+    }
+
+    /* ── CONTENT ── */
+    #content { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+
+    /* ── SCREENS ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ── HOME ── */
+    .hero { padding: 28px 18px 20px; text-align: center; }
+    .hero-badge {
+      display: inline-block;
+      background: #00d4ff22;
+      border: 1px solid #00d4ff44;
+      color: var(--accent);
+      font-size: 10px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub { font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+    .stats-row { display: flex; gap: 10px; justify-content: center; }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+      flex: 1;
+    }
+    .stat-num { font-size: 20px; font-weight: 800; color: var(--accent); }
+    .stat-num.purple { color: var(--accent2); }
+    .stat-num.green { color: var(--success); }
+    .stat-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    .section-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; padding: 16px 18px 8px; }
+
+    .lesson-card {
+      margin: 0 14px 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .lesson-card:active { background: #162032; }
+    .lesson-card.done { border-color: #10b98155; }
+
+    .l-icon {
+      font-size: 22px;
+      width: 42px; height: 42px;
+      display: flex; align-items: center; justify-content: center;
+      background: #00d4ff18;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .lesson-card.done .l-icon { background: #10b98118; }
+
+    .l-info .l-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .l-info .l-meta { font-size: 10px; color: var(--muted); }
+
+    .l-badge {
+      margin-left: auto;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      background: #00d4ff18;
+      color: var(--accent);
+      border: 1px solid #00d4ff44;
+    }
+    .lesson-card.done .l-badge { background: #10b98118; color: var(--success); border-color: #10b98144; }
+
+    /* ── LESSON SCREEN ── */
+    .lesson-header {
+      padding: 18px 18px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .back-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: var(--font);
+      flex-shrink: 0;
+    }
+    .back-btn:active { background: #1e2d4a; }
+    .l-num { font-size: 10px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+    .l-big-title { font-size: 20px; font-weight: 800; }
+
+    .tabs {
+      display: flex;
+      margin: 0 14px 14px;
+      background: var(--card);
+      border-radius: 12px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+    .tab {
+      flex: 1;
+      padding: 8px 0;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font);
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      transition: all .2s;
+      letter-spacing: .5px;
+      color: var(--muted);
+      background: transparent;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, #00d4ff33, #7c3aed33);
+      color: var(--accent);
+      border: 1px solid #00d4ff44;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Theory */
+    .theory-box {
+      margin: 0 14px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+    .theory-box code {
+      background: #1e2d4a;
+      color: var(--accent);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: var(--font);
+      font-size: .9em;
+    }
+    .theory-box strong { color: #ffa657; }
+
+    /* Code */
+    .code-box {
+      margin: 0 14px 14px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .code-header {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: #161b22;
+    }
+    .code-lang { font-size: 10px; color: var(--accent); letter-spacing: 1.5px; text-transform: uppercase; }
+    .code-dots { display: flex; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    pre.code-pre {
+      padding: 14px;
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.75;
+      overflow-x: auto;
+      color: #e6edf3;
+      font-family: var(--font);
+      white-space: pre;
+    }
+    /* Syntax colors */
+    .kw { color: #ff7b72; font-weight: 600; }
+    .num { color: #79c0ff; }
+    .str { color: #a5d6ff; }
+    .pp { color: #ff7b72; }
+    .cmt { color: #8b949e; font-style: italic; }
+    .type-name { color: #ffa657; }
+
+    .output-box {
+      margin: 0 14px 14px;
+      background: #051005;
+      border: 1px solid #10b98144;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .output-header {
+      padding: 8px 14px;
+      border-bottom: 1px solid #10b98122;
+      font-size: 10px;
+      color: var(--success);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    pre.output-pre {
+      padding: 12px 14px;
+      margin: 0;
+      font-size: 12px;
+      color: var(--success);
+      font-family: var(--font);
+      line-height: 1.7;
+    }
+
+    /* Quiz */
+    .quiz-box {
+      margin: 0 14px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .quiz-q { font-size: 13px; font-weight: 700; margin-bottom: 14px; line-height: 1.5; }
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: border-color .15s, background .15s;
+    }
+    .quiz-opt:active { background: #1e2d4a; }
+    .quiz-opt.correct { background: #052e16 !important; border-color: var(--success) !important; color: var(--success) !important; }
+    .quiz-opt.wrong { background: #2d0a0a !important; border-color: var(--error) !important; color: var(--error) !important; }
+    .quiz-opt.faded { opacity: .45; pointer-events: none; }
+    .quiz-opt .opt-letter { color: var(--muted); margin-right: 8px; }
+
+    .quiz-result {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+    .quiz-result.ok { background: #052e16; color: var(--success); border: 1px solid #10b98144; display: block; }
+    .quiz-result.ko { background: #2d0a0a; color: var(--error); border: 1px solid #ef444444; display: block; }
+
+    /* Nav between lessons */
+    .lesson-nav { display: flex; gap: 10px; padding: 0 14px 14px; }
+    .nav-prev, .nav-next {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 12px;
+      text-align: center;
+      border: none;
+    }
+    .nav-prev { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .nav-next { background: linear-gradient(135deg, #00d4ff33, #7c3aed33); border: 1px solid #00d4ff44; color: var(--accent); }
+    .nav-prev:active { background: #1e2d4a; }
+    .nav-next:active { background: #00d4ff22; }
+
+    /* ── CHEATSHEET ── */
+    .cheat-hero { padding: 20px 18px 8px; }
+    .cheat-card {
+      margin: 0 14px 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .cheat-head {
+      padding: 10px 14px;
+      background: #00d4ff18;
+      border-bottom: 1px solid #00d4ff22;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: .5px;
+    }
+    .cheat-body { padding: 12px; }
+    .cheat-row { display: flex; gap: 10px; margin-bottom: 7px; align-items: flex-start; }
+    .cheat-code {
+      background: var(--code-bg);
+      color: var(--accent);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      font-family: var(--font);
+      white-space: nowrap;
+    }
+    .cheat-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+    /* ── BOTTOM NAV ── */
+    #nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 8px 0 max(12px, env(safe-area-inset-bottom));
+      z-index: 100;
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px 0;
+      border: none;
+      background: transparent;
+      font-family: var(--font);
+      color: var(--muted);
+      transition: color .15s;
+    }
+    .nav-item.active { color: var(--accent); }
+    .nav-item .nav-icon { font-size: 20px; }
+    .nav-item .nav-lbl { font-size: 9px; letter-spacing: .5px; text-transform: uppercase; }
+
+    /* ── INSTALL BANNER ── */
+    #install-banner {
+      display: none;
+      margin: 10px 14px 0;
+      background: linear-gradient(135deg, #00d4ff18, #7c3aed18);
+      border: 1px solid #00d4ff44;
+      border-radius: 14px;
+      padding: 13px 15px;
+      align-items: center;
+      gap: 12px;
+    }
+    #install-banner.show { display: flex; }
+    #install-banner .ib-icon { font-size: 24px; }
+    #install-banner .ib-text { flex: 1; font-size: 11px; color: var(--text); line-height: 1.5; }
+    #install-banner .ib-text strong { color: var(--accent); display: block; font-size: 12px; margin-bottom: 2px; }
+    #install-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--font);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #dismiss-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    /* animations */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .screen.active { animation: fadeIn .2s ease; }
+  </style>
+</head>
+
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div id="header">
+    <div class="h-icon">⚙️</div>
+    <div>
+      <div class="h-title">C++ MASTER</div>
+      <div class="h-sub">IAI Cameroun · Niveau I</div>
+    </div>
+    <div class="h-score">
+      <div class="num" id="score-num">0/8</div>
+      <div class="lbl">leçons</div>
+    </div>
+  </div>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- HOME SCREEN -->
+    <div class="screen active" id="screen-home">
+      <div class="hero">
+        <div class="hero-badge">🎓 Programme C++</div>
+        <div class="hero-title">Apprends le C++</div>
+        <p class="hero-sub">8 leçons interactives pour maîtriser les bases du C++ avec théorie, code et quiz.</p>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-num">8</div>
+            <div class="stat-lbl">Leçons</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num green" id="stat-done">0</div>
+            <div class="stat-lbl">Complètes</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num purple" id="stat-pct">0%</div>
+            <div class="stat-lbl">Progression</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Install banner -->
+      <div id="install-banner">
+        <div class="ib-icon">📲</div>
+        <div class="ib-text">
+          <strong>Installer l'app</strong>
+          Ajouter à l'écran d'accueil pour utiliser hors-ligne
+        </div>
+        <button id="install-btn">Installer</button>
+        <button id="dismiss-btn">✕</button>
+      </div>
+
+      <div class="section-title">📚 Leçons</div>
+      <div id="lessons-list"></div>
+    </div>
+
+    <!-- LESSON SCREEN -->
+    <div class="screen" id="screen-lesson">
+      <div class="lesson-header">
+        <button class="back-btn" onclick="goHome()">← Retour</button>
+        <div>
+          <div class="l-num" id="l-num">LEÇON 1 / 8</div>
+          <div class="l-big-title" id="l-big-title"></div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('theory',this)">📖 Théorie</button>
+        <button class="tab" onclick="switchTab('code',this)">💻 Code</button>
+        <button class="tab" onclick="switchTab('quiz',this)">🎯 Quiz</button>
+      </div>
+
+      <!-- Theory -->
+      <div class="tab-content active" id="tab-theory">
+        <div class="theory-box" id="theory-text"></div>
+      </div>
+
+      <!-- Code -->
+      <div class="tab-content" id="tab-code">
+        <div class="code-box">
+          <div class="code-header">
+            <span class="code-lang">C++</span>
+            <div class="code-dots">
+              <div class="dot" style="background:#ff5f57"></div>
+              <div class="dot" style="background:#ffbd2e"></div>
+              <div class="dot" style="background:#28c840"></div>
+            </div>
+          </div>
+          <pre class="code-pre" id="code-pre"></pre>
+        </div>
+        <div class="output-box">
+          <div class="output-header">▶ Sortie attendue</div>
+          <pre class="output-pre" id="output-pre"></pre>
+        </div>
+      </div>
+
+      <!-- Quiz -->
+      <div class="tab-content" id="tab-quiz">
+        <div class="quiz-box">
+          <div class="quiz-q" id="quiz-q"></div>
+          <div id="quiz-opts"></div>
+          <div class="quiz-result" id="quiz-result"></div>
+        </div>
+      </div>
+
+      <div class="lesson-nav" id="lesson-nav"></div>
+    </div>
+
+    <!-- CHEATSHEET SCREEN -->
+    <div class="screen" id="screen-cheat">
+      <div class="cheat-hero">
+        <div class="hero-badge">📋 Référence rapide</div>
+        <div style="font-size:20px;font-weight:800;margin-top:8px;">C++ Cheatsheet</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">Les essentiels du C++ en un coup d'œil</div>
+      </div>
+      <div style="height:12px"></div>
+      <div id="cheat-list"></div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- NAV BAR -->
+  <div id="nav-bar">
+    <button class="nav-item active" id="nav-home" onclick="navigate('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-lbl">Accueil</span>
+    </button>
+    <button class="nav-item" id="nav-cheat" onclick="navigate('cheat')">
+      <span class="nav-icon">📋</span>
+      <span class="nav-lbl">Référence</span>
+    </button>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ─────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────
+const LESSONS = [
+  {
+    id: 1, title: "Hello World", icon: "🚀",
+    theory: `En C++, tout programme commence par une fonction <code>main()</code>. On utilise <code>#include &lt;iostream&gt;</code> pour accéder aux flux d'entrée/sortie. L'affichage se fait avec <code>cout</code> et l'opérateur <code>&lt;&lt;</code>. Chaque instruction se termine par un point-virgule <code>;</code>.`,
+    code: `#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, World!" << endl;\n    return 0;\n}`,
+    output: `Hello, World!`,
+    quiz: { q: "Quel objet utilise-t-on pour afficher du texte en C++ ?", opts: ["printf", "cout", "print", "echo"], ans: 1 }
+  },
+  {
+    id: 2, title: "Variables & Types", icon: "📦",
+    theory: `C++ est un langage <strong>fortement typé</strong>. Chaque variable doit avoir un type déclaré : <code>int</code> pour les entiers, <code>float</code> ou <code>double</code> pour les décimaux, <code>char</code> pour un caractère, <code>bool</code> pour vrai/faux, et <code>string</code> pour les chaînes de caractères.`,
+    code: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int age = 20;\n    float note = 16.5;\n    string nom = "SHADOW";\n    bool actif = true;\n\n    cout << "Nom: " << nom << endl;\n    cout << "Age: " << age << endl;\n    cout << "Note: " << note << endl;\n    return 0;\n}`,
+    output: `Nom: SHADOW\nAge: 20\nNote: 16.5`,
+    quiz: { q: "Quel type utiliser pour stocker la valeur 3.14 ?", opts: ["int", "char", "float", "bool"], ans: 2 }
+  },
+  {
+    id: 3, title: "Conditions", icon: "🔀",
+    theory: `Les structures conditionnelles <code>if / else if / else</code> permettent d'exécuter du code selon une condition booléenne. On peut aussi utiliser <code>switch</code> pour tester des valeurs discrètes. Les opérateurs de comparaison sont : <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>.`,
+    code: `#include <iostream>\nusing namespace std;\n\nint main() {\n    int note = 14;\n\n    if (note >= 16) {\n        cout << "Très bien !" << endl;\n    } else if (note >= 10) {\n        cout << "Admis !" << endl;\n    } else {\n        cout << "Recalé." << endl;\n    }\n    return 0;\n}`,
+    output: `Admis !`,
+    quiz: { q: "Quelle est la sortie si note = 8 ?", opts: ["Très bien !", "Admis !", "Recalé.", "Erreur"], ans: 2 }
+  },
+  {
+    id: 4, title: "Boucles", icon: "🔁",
+    theory: `Les boucles répètent un bloc de code. <code>for(init; condition; incrément)</code> quand on connaît le nombre d'itérations. <code>while(condition)</code> tant qu'une condition est vraie. <code>do...while</code> s'exécute au moins une fois avant de vérifier la condition. <code>break</code> sort de la boucle, <code>continue</code> passe à l'itération suivante.`,
+    code: `#include <iostream>\nusing namespace std;\n\nint main() {\n    // Boucle for\n    for (int i = 1; i <= 5; i++) {\n        cout << i << " ";\n    }\n    cout << endl;\n\n    // Boucle while\n    int j = 10;\n    while (j > 0) {\n        j -= 3;\n    }\n    cout << "j final: " << j << endl;\n    return 0;\n}`,
+    output: `1 2 3 4 5 \nj final: -2`,
+    quiz: { q: "Combien de fois s'exécute for(int i=0; i<3; i++) ?", opts: ["2 fois", "3 fois", "4 fois", "Infini"], ans: 1 }
+  },
+  {
+    id: 5, title: "Fonctions", icon: "⚡",
+    theory: `Une fonction est un bloc de code réutilisable. Sa déclaration suit ce format : <code>type_retour nom(paramètres)</code>. Si elle ne retourne rien, on utilise <code>void</code>. Le mot-clé <code>return</code> renvoie une valeur. Les fonctions peuvent être surchargées (même nom, paramètres différents).`,
+    code: `#include <iostream>\n#include <string>\nusing namespace std;\n\nint addition(int a, int b) {\n    return a + b;\n}\n\nvoid afficher(string msg) {\n    cout << ">> " << msg << endl;\n}\n\nint main() {\n    int res = addition(7, 5);\n    afficher("Résultat: " + to_string(res));\n    return 0;\n}`,
+    output: `>> Résultat: 12`,
+    quiz: { q: "Quel mot-clé indique qu'une fonction ne retourne rien ?", opts: ["null", "void", "empty", "none"], ans: 1 }
+  },
+  {
+    id: 6, title: "Tableaux", icon: "📊",
+    theory: `Un tableau (array) stocke plusieurs valeurs du <strong>même type</strong> consécutivement en mémoire. On accède aux éléments via leur indice qui commence à <code>0</code>. La taille est fixe à la déclaration. Pour des tableaux dynamiques, on utilise <code>vector</code> de la STL.`,
+    code: `#include <iostream>\nusing namespace std;\n\nint main() {\n    int notes[5] = {12, 15, 9, 18, 11};\n    int somme = 0;\n\n    for (int i = 0; i < 5; i++) {\n        somme += notes[i];\n    }\n\n    cout << "Moyenne: " << somme / 5.0 << endl;\n    cout << "notes[0] = " << notes[0] << endl;\n    return 0;\n}`,
+    output: `Moyenne: 13\nnotes[0] = 12`,
+    quiz: { q: "Quel est l'indice du premier élément d'un tableau ?", opts: ["1", "0", "-1", "Premier"], ans: 1 }
+  },
+  {
+    id: 7, title: "Pointeurs", icon: "🎯",
+    theory: `Un pointeur stocke l'<strong>adresse mémoire</strong> d'une variable. On déclare un pointeur avec <code>*</code> : <code>int* p</code>. L'opérateur <code>&amp;</code> donne l'adresse d'une variable. L'opérateur <code>*</code> (déréférencement) accède à la valeur pointée. Les pointeurs sont fondamentaux pour l'allocation dynamique.`,
+    code: `#include <iostream>\nusing namespace std;\n\nint main() {\n    int x = 42;\n    int* ptr = &x;\n\n    cout << "Valeur de x: " << x << endl;\n    cout << "Via pointeur: " << *ptr << endl;\n\n    *ptr = 100; // modifie x\n    cout << "x modifié: " << x << endl;\n    return 0;\n}`,
+    output: `Valeur de x: 42\nVia pointeur: 42\nx modifié: 100`,
+    quiz: { q: "Que signifie *ptr lorsque ptr est un pointeur ?", opts: ["Adresse de ptr", "Valeur pointée par ptr", "Pointeur nul", "Multiplication"], ans: 1 }
+  },
+  {
+    id: 8, title: "Structs", icon: "🏗️",
+    theory: `Une <code>struct</code> regroupe des variables de <strong>types différents</strong> sous un même nom. C'est la base des types personnalisés en C/C++. On accède aux membres avec le point <code>.</code> (ou <code>-&gt;</code> via pointeur). En C++, les structs peuvent aussi avoir des méthodes.`,
+    code: `#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Etudiant {\n    string nom;\n    int age;\n    float moyenne;\n};\n\nint main() {\n    Etudiant e1;\n    e1.nom = "SHADOW";\n    e1.age = 20;\n    e1.moyenne = 15.5;\n\n    cout << e1.nom << " - ";\n    cout << e1.age << " ans - ";\n    cout << "Moy: " << e1.moyenne << endl;\n    return 0;\n}`,
+    output: `SHADOW - 20 ans - Moy: 15.5`,
+    quiz: { q: "Comment accéder au champ nom d'une variable e1 de type struct ?", opts: ["e1->nom", "e1.nom", "e1[nom]", "nom(e1)"], ans: 1 }
+  }
+];
+
+const CHEATSHEET = [
+  {
+    title: "Types de base",
+    items: [
+      { code: "int", desc: "Entier (ex: 42, -5)" },
+      { code: "float", desc: "Décimal simple (ex: 3.14)" },
+      { code: "double", desc: "Décimal haute précision" },
+      { code: "char", desc: "Caractère (ex: 'A')" },
+      { code: "bool", desc: "Vrai/faux (true / false)" },
+      { code: "string", desc: "Chaîne de caractères" },
+    ]
+  },
+  {
+    title: "Opérateurs",
+    items: [
+      { code: "+ - * /", desc: "Arithmétiques" },
+      { code: "%", desc: "Modulo (reste de division)" },
+      { code: "== !=", desc: "Égalité / Inégalité" },
+      { code: "< > <= >=", desc: "Comparaisons" },
+      { code: "&& || !", desc: "ET / OU / NON logique" },
+      { code: "++ --", desc: "Incrément / Décrément" },
+    ]
+  },
+  {
+    title: "Entrée / Sortie",
+    items: [
+      { code: "cout <<", desc: "Afficher à l'écran" },
+      { code: "cin >>", desc: "Lire une entrée clavier" },
+      { code: "endl", desc: "Saut de ligne (vide le buffer)" },
+      { code: "\\n", desc: "Saut de ligne rapide" },
+    ]
+  },
+  {
+    title: "Structures de contrôle",
+    items: [
+      { code: "if / else", desc: "Condition" },
+      { code: "for(;;)", desc: "Boucle for classique" },
+      { code: "while()", desc: "Boucle conditionnelle" },
+      { code: "do { } while()", desc: "Boucle : min. 1 exécution" },
+      { code: "switch / case", desc: "Sélection multiple" },
+      { code: "break / continue", desc: "Contrôle de boucle" },
+    ]
+  },
+  {
+    title: "Pointeurs & Mémoire",
+    items: [
+      { code: "int* p", desc: "Déclarer un pointeur entier" },
+      { code: "&x", desc: "Adresse mémoire de x" },
+      { code: "*p", desc: "Valeur à l'adresse pointée" },
+      { code: "new T", desc: "Allouer dynamiquement" },
+      { code: "delete p", desc: "Libérer la mémoire" },
+    ]
+  },
+  {
+    title: "Fonctions utiles",
+    items: [
+      { code: "to_string(n)", desc: "Entier → string" },
+      { code: "stoi(s)", desc: "String → entier" },
+      { code: "sizeof(x)", desc: "Taille en octets" },
+      { code: "abs(n)", desc: "Valeur absolue" },
+      { code: "pow(b,e)", desc: "Puissance (math.h)" },
+    ]
+  }
+];
+
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+let completed = JSON.parse(localStorage.getItem('cpp_done') || '{}');
+let currentLesson = null;
+let quizAnswered = false;
+let currentTab = 'theory';
+
+// ─────────────────────────────────────────
+// SYNTAX HIGHLIGHT
+// ─────────────────────────────────────────
+const KEYWORDS = ["int","float","char","bool","string","void","return","if","else","for","while","do","struct","using","namespace","std","endl","cout","cin","break","continue","switch","case","default","double","long","short","unsigned","const","class","public","private","new","delete","true","false","nullptr","auto","this","include"];
+
+function highlight(code) {
+  const lines = code.split('\n');
+  return lines.map(line => {
+    if (line.trim().startsWith('#')) {
+      return `<span class="pp">${escHtml(line)}</span>`;
+    }
+    const ciIdx = line.indexOf('//');
+    const code_part = ciIdx >= 0 ? line.slice(0, ciIdx) : line;
+    const cmt_part  = ciIdx >= 0 ? line.slice(ciIdx) : '';
+
+    const tokens = code_part.split(/(\b\w+\b|"[^"]*"|'[^']*')/g);
+    const out = tokens.map(tok => {
+      if (!tok) return '';
+      if (KEYWORDS.includes(tok)) return `<span class="kw">${escHtml(tok)}</span>`;
+      if (/^\d+(\.\d+)?$/.test(tok)) return `<span class="num">${escHtml(tok)}</span>`;
+      if (/^".*"$/.test(tok)||/^'.*'$/.test(tok)) return `<span class="str">${escHtml(tok)}</span>`;
+      if (/^[A-Z][a-zA-Z]+$/.test(tok)) return `<span class="type-name">${escHtml(tok)}</span>`;
+      return escHtml(tok);
+    }).join('');
+
+    return out + (cmt_part ? `<span class="cmt">${escHtml(cmt_part)}</span>` : '');
+  }).join('\n');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────
+function renderHome() {
+  const done = Object.keys(completed).length;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-pct').textContent = Math.round(done/8*100) + '%';
+  document.getElementById('score-num').textContent = `${done}/8`;
+  document.getElementById('progress-fill').style.width = (done/8*100) + '%';
+
+  const list = document.getElementById('lessons-list');
+  list.innerHTML = LESSONS.map(l => `
+    <div class="lesson-card ${completed[l.id] ? 'done' : ''}" onclick="openLesson(${l.id})">
+      <div class="l-icon">${l.icon}</div>
+      <div class="l-info">
+        <div class="l-title">${l.title}</div>
+        <div class="l-meta">Leçon ${l.id} · Théorie + Code + Quiz</div>
+      </div>
+      <div class="l-badge">${completed[l.id] ? '✓ OK' : '→'}</div>
+    </div>
+  `).join('');
+}
+
+function renderCheat() {
+  document.getElementById('cheat-list').innerHTML = CHEATSHEET.map(s => `
+    <div class="cheat-card">
+      <div class="cheat-head">${s.title}</div>
+      <div class="cheat-body">
+        ${s.items.map(i => `
+          <div class="cheat-row">
+            <code class="cheat-code">${escHtml(i.code)}</code>
+            <span class="cheat-desc">${i.desc}</span>
+          </div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function openLesson(id) {
+  currentLesson = LESSONS.find(l => l.id === id);
+  quizAnswered = false;
+
+  document.getElementById('l-num').textContent = `LEÇON ${id} / 8`;
+  document.getElementById('l-big-title').textContent = `${currentLesson.icon} ${currentLesson.title}`;
+  document.getElementById('theory-text').innerHTML = currentLesson.theory;
+  document.getElementById('code-pre').innerHTML = highlight(currentLesson.code);
+  document.getElementById('output-pre').textContent = currentLesson.output;
+
+  // Quiz
+  document.getElementById('quiz-q').textContent = `❓ ${currentLesson.quiz.q}`;
+  document.getElementById('quiz-result').className = 'quiz-result';
+  document.getElementById('quiz-result').textContent = '';
+  const letters = ['A','B','C','D'];
+  document.getElementById('quiz-opts').innerHTML = currentLesson.quiz.opts.map((opt,i) => `
+    <button class="quiz-opt" id="opt-${i}" onclick="answerQuiz(${i})">
+      <span class="opt-letter">${letters[i]}.</span>${escHtml(opt)}
+    </button>
+  `).join('');
+
+  // Nav buttons
+  const nav = document.getElementById('lesson-nav');
+  let navHtml = '';
+  if (id > 1) navHtml += `<button class="nav-prev" onclick="openLesson(${id-1})">← Précédent</button>`;
+  if (id < 8) navHtml += `<button class="nav-next" onclick="openLesson(${id+1})">Suivant →</button>`;
+  nav.innerHTML = navHtml;
+
+  // Switch to theory tab
+  switchTab('theory', document.querySelector('.tab'));
+  showScreen('lesson');
+  // Scroll top
+  document.getElementById('content').scrollTop = 0;
+}
+
+function answerQuiz(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const correct = currentLesson.quiz.ans;
+
+  document.querySelectorAll('.quiz-opt').forEach((btn, i) => {
+    if (i === correct) { btn.classList.add('correct'); }
+    else if (i === idx) { btn.classList.add('wrong'); }
+    else { btn.classList.add('faded'); }
+    btn.onclick = null;
+  });
+
+  const res = document.getElementById('quiz-result');
+  if (idx === correct) {
+    res.className = 'quiz-result ok';
+    res.textContent = '✅ Bonne réponse ! Leçon complétée.';
+    completed[currentLesson.id] = true;
+    localStorage.setItem('cpp_done', JSON.stringify(completed));
+    updateHeader();
+  } else {
+    res.className = 'quiz-result ko';
+    res.textContent = `❌ Mauvaise réponse. La bonne était : ${currentLesson.quiz.opts[correct]}`;
+  }
+}
+
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  currentTab = name;
+  // Activate clicked tab button (or first)
+  const tabs = document.querySelectorAll('.tab');
+  const map = ['theory','code','quiz'];
+  tabs[map.indexOf(name)].classList.add('active');
+}
+
+function navigate(to) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + to).classList.add('active');
+  showScreen(to);
+}
+
+function goHome() {
+  renderHome();
+  navigate('home');
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+}
+
+function updateHeader() {
+  const done = Object.keys(completed).length;
+  document.getElementById('score-num').textContent = `${done}/8`;
+  document.getElementById('progress-fill').style.width = (done/8*100) + '%';
+}
+
+// ─────────────────────────────────────────
+// PWA INSTALL
+// ─────────────────────────────────────────
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+document.getElementById('dismiss-btn').addEventListener('click', () => {
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+// ─────────────────────────────────────────
+// SERVICE WORKER
+// ─────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js')
+    .then(() => console.log('SW enregistré ✓'))
+    .catch(e => console.warn('SW erreur:', e));
+}
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+renderHome();
+renderCheat();
+updateHeader();
+</script>
+</body>
+</html>
